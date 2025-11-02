@@ -1,0 +1,72 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>{% if action == 'add' %}Thêm sân mới{% else %}Sửa thông tin sân{% endif %}</h2>
+    <form method="post">
+        {% if action == 'edit' %}
+        <div class="form-group">
+            <label>ID</label>
+            <input type="text" name="id" class="form-control" value="{{ court.id if court else '' }}" readonly>
+        </div>
+        {% endif %}
+        <div class="form-group">
+            <label>Tên khu vực sân</label>
+            <input type="text" name="name" class="form-control" value="{{ court.name if court else '' }}" required>
+        </div>
+
+         <div class="form-group">
+            <label>Ổ lưu trữ</label>
+            <input type="text" name="disk" class="form-control" value="{{ court.disk if court else '' }}" required>
+        </div>
+        
+        <hr>
+        <h4>Sân 1</h4>
+        <div class="form-group">
+            <label>Tên sân 1</label>
+            <input type="text" name="court1_name" class="form-control" value="{{ court.court1.name if court and court.court1 else '' }}" required>
+        </div>
+        <div class="form-group">
+            <label>URL sân 1</label>
+            <input type="text" name="court1_url" class="form-control" value="{{ court.court1.url if court and court.court1 else '' }}" required>
+        </div>
+        <div class="form-group">
+            <label>Corner Points sân 1 (JSON)</label>
+            <textarea name="court1_corner_points" class="form-control" required rows="2">{{ court.court1.corner_points|tojson if court and court.court1 else '[{"x":0,"y":0},{"x":0,"y":0},{"x":0,"y":0},{"x":0,"y":0}]' }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>Dist Coeffs sân 1 (JSON)</label>
+            <input type="text" name="court1_dist_coeffs" class="form-control" value="{{ court.court1.dist_coeffs|tojson if court and court.court1 else '[0,0,0,0,0]' }}" required>
+        </div>
+        <div class="form-group">
+            <label>Crop Position sân 1 (JSON)</label>
+            <input type="text" name="court1_crop_position" class="form-control" value="{{ court.court1.crop_position|tojson if court and court.court1 else '[0,0]' }}" required>
+        </div>
+        
+        <hr>
+        <h4>Sân 2</h4>
+        <div class="form-group">
+            <label>Tên sân 2</label>
+            <input type="text" name="court2_name" class="form-control" value="{{ court.court2.name if court and court.court2 else '' }}" required>
+        </div>
+        <div class="form-group">
+            <label>URL sân 2</label>
+            <input type="text" name="court2_url" class="form-control" value="{{ court.court2.url if court and court.court2 else '' }}" required>
+        </div>
+        <div class="form-group">
+            <label>Corner Points sân 2 (JSON)</label>
+            <textarea name="court2_corner_points" class="form-control" required rows="2">{{ court.court2.corner_points|tojson if court and court.court2 else '[{"x":0,"y":0},{"x":0,"y":0},{"x":0,"y":0},{"x":0,"y":0}]' }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>Dist Coeffs sân 2 (JSON)</label>
+            <input type="text" name="court2_dist_coeffs" class="form-control" value="{{ court.court2.dist_coeffs|tojson if court and court.court2 else '[0,0,0,0,0]' }}" required>
+        </div>
+        <div class="form-group">
+            <label>Crop Position sân 2 (JSON)</label>
+            <input type="text" name="court2_crop_position" class="form-control" value="{{ court.court2.crop_position|tojson if court and court.court2 else '[0,0]' }}" required>
+        </div>
+        
+        <button type="submit" class="btn btn-success">Lưu</button>
+        <a href="{{ url_for('court.index') }}" class="btn btn-secondary">Quay lại</a>
+    </form>
+</div>
+{% endblock %} 

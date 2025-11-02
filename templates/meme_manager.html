@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý MEME</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg: #0f1320;
+            --bg-elev: #151a2b;
+            --card: #0f1424;
+            --muted: #9aa4b2;
+            --text: #e8ecf2;
+            --primary: #7c9bff;
+            --primary-700: #577dff;
+            --primary-800: #4a6de0;
+            --danger: #ff6b6b;
+            --success: #2ecc71;
+            --warning: #f0b90b;
+            --border: rgba(255,255,255,0.08);
+            --shadow-1: 0 8px 24px rgba(0,0,0,0.35);
+            --shadow-2: 0 12px 36px rgba(0,0,0,0.45);
+            --radius: 14px;
+        }
+
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+            background: radial-gradient(1200px 600px at 10% -10%, rgba(92, 56, 255, 0.15) 0%, rgba(92, 56, 255, 0) 60%),
+                        radial-gradient(1000px 500px at 110% 10%, rgba(0, 148, 255, 0.12) 0%, rgba(0, 148, 255, 0) 60%),
+                        var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: saturate(140%) blur(10px);
+            background: linear-gradient(180deg, rgba(15, 19, 32, 0.85) 0%, rgba(15, 19, 32, 0.55) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 18px 0 22px;
+            margin-bottom: 26px;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            justify-content: center;
+        }
+
+        .brand .logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: radial-gradient(120% 120% at 0% 0%, var(--primary) 0%, var(--primary-700) 45%, var(--primary-800) 100%);
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.08), var(--shadow-1);
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+        
+        .tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        
+        .tab {
+            padding: 10px 14px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.04));
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .tab.active {
+            color: var(--text);
+            background: radial-gradient(80% 120% at 0% 0%, rgba(124,155,255,0.24) 0%, rgba(124,155,255,0.12) 100%),
+                        linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.05));
+            border-color: rgba(124,155,255,0.35);
+            box-shadow: 0 6px 16px rgba(124,155,255,0.15);
+        }
+        
+        .tab:hover {
+            transform: translateY(-1px);
+        }
+        
+        .tab.active:hover {
+            background: #5a6fd8;
+        }
+        
+        .tab-content {
+            display: none;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-1);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 12px;
+            font-size: 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: rgba(124,155,255,0.5);
+            box-shadow: 0 0 0 6px rgba(124,155,255,0.08);
+        }
+        
+        .btn {
+            background: radial-gradient(90% 140% at 0% 0%, var(--primary) 0%, var(--primary-700) 100%);
+            color: white;
+            padding: 10px 16px;
+            border: 1px solid rgba(124,155,255,0.4);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.06s ease, box-shadow 0.15s ease;
+            margin-right: 10px;
+            box-shadow: 0 8px 18px rgba(124,155,255,0.15);
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 26px rgba(124,155,255,0.22);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+            color: #ffdede;
+            border-color: rgba(255, 107, 107, 0.45);
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-success {
+            background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+            color: #d5ffe6;
+            border-color: rgba(46, 204, 113, 0.45);
+        }
+        
+        .btn-success:hover {
+            background: #229954;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
+            margin-top: 18px;
+        }
+        
+        .card {
+            position: relative;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: var(--shadow-1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-2);
+        }
+        
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+        }
+        
+        .card h3 {
+            margin-bottom: 8px;
+            color: var(--text);
+            font-size: 16px;
+            letter-spacing: 0.2px;
+        }
+        
+        .card p {
+            color: var(--muted);
+            margin-bottom: 14px;
+            font-size: 13px;
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-bar {
+            margin-bottom: 20px;
+        }
+        
+        .search-bar input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 16px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 28px;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        
+        .stat-card p {
+            color: var(--muted);
+        }
+        
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            min-width: 260px;
+            max-width: 420px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-2);
+            display: none;
+            z-index: 50;
+        }
+        
+        .alert-success {
+            background: rgba(46, 204, 113, 0.12);
+            color: #aef2c8;
+            border-color: rgba(46, 204, 113, 0.3);
+        }
+        
+        .alert-error {
+            background: rgba(255, 107, 107, 0.12);
+            color: #ffcdcd;
+            border-color: rgba(255, 107, 107, 0.3);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 18px;
+            color: var(--muted);
+        }
+
+        /* Utility */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .divider { height: 1px; background: var(--border); margin: 16px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="brand">
+                <div class="logo">M</div>
+                <div>
+                    <h1>Quản lý MEME</h1>
+                    <p>Quản lý thư viện meme và thể loại</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('memes')">Meme</button>
+            <button class="tab" onclick="showTab('categories')">Thể loại</button>
+            <button class="tab" onclick="showTab('stats')">Thống kê</button>
+        </div>
+        
+        <div id="alert" class="alert"></div>
+        
+        <!-- Tab Memes -->
+        <div id="memes" class="tab-content active">
+            <div class="toolbar">
+                <button class="btn btn-success" onclick="showMemeForm()">➕ Thêm Meme</button>
+                <div class="search-bar" style="flex:1">
+                    <input type="text" id="memeSearch" placeholder="🔎 Tìm kiếm meme..." onkeyup="searchMemes()">
+                </div>
+                <select id="categoryFilter" onchange="filterMemes()" style="min-width: 200px;">
+                    <option value="">Tất cả thể loại</option>
+                </select>
+            </div>
+            
+            <div id="memeForm" style="display: none; background: transparent; padding: 0; border-radius: 14px; margin: 16px 0;">
+                <div class="card" style="padding:20px;">
+                <h3 style="margin-bottom:12px;">Thêm/Sửa Meme</h3>
+                <form id="memeFormData" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>Tên meme:</label>
+                        <input type="text" id="memeName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Thể loại:</label>
+                        <select id="memeCategory" required>
+                            <option value="">Chọn thể loại</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Hình ảnh:</label>
+                        <input type="file" id="memeImage" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn">💾 Lưu</button>
+                    <button type="button" class="btn btn-danger" onclick="hideMemeForm()">✖ Hủy</button>
+                </form>
+                </div>
+            </div>
+            
+            <div id="memesList" class="grid">
+                <div class="loading">Đang tải...</div>
+            </div>
+        </div>
+        
+        <!-- Tab Categories -->
+        <div id="categories" class="tab-content">
+            <div class="toolbar">
+                <button class="btn btn-success" onclick="showCategoryForm()">➕ Thêm Thể loại</button>
+            </div>
+            
+            <div id="categoryForm" style="display: none; background: transparent; padding: 0; border-radius: 14px; margin: 16px 0;">
+                <div class="card" style="padding:20px;">
+                <h3 style="margin-bottom:12px;">Thêm/Sửa Thể loại</h3>
+                <form id="categoryFormData">
+                    <div class="form-group">
+                        <label>Tên thể loại:</label>
+                        <input type="text" id="categoryName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mô tả:</label>
+                        <textarea id="categoryDescription" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn">💾 Lưu</button>
+                    <button type="button" class="btn btn-danger" onclick="hideCategoryForm()">✖ Hủy</button>
+                </form>
+                </div>
+            </div>
+            
+            <div id="categoriesList" class="grid">
+                <div class="loading">Đang tải...</div>
+            </div>
+        </div>
+        
+        <!-- Tab Stats -->
+        <div id="stats" class="tab-content">
+            <div id="statsContent">
+                <div class="loading">Đang tải thống kê...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMemeId = null;
+        let currentCategoryId = null;
+        
+        // Khởi tạo
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategories();
+            loadMemes();
+            loadStats();
+        });
+        
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Load data for the tab
+            if (tabName === 'memes') {
+                loadMemes();
+            } else if (tabName === 'categories') {
+                loadCategories();
+            } else if (tabName === 'stats') {
+                loadStats();
+            }
+        }
+        
+        // Alert functions
+        function showAlert(message, type = 'success') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 3000);
+        }
+        
+        // API calls
+        async function apiCall(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('API Error:', error);
+                showAlert('Lỗi kết nối API', 'error');
+                return { success: false, error: error.message };
+            }
+        }
+        
+        // Load categories
+        async function loadCategories() {
+            const data = await apiCall('/api/meme/categories');
+            if (data.success) {
+                displayCategories(data.data);
+                updateCategorySelects(data.data);
+            }
+        }
+        
+        function displayCategories(categories) {
+            const container = document.getElementById('categoriesList');
+            if (categories.length === 0) {
+                container.innerHTML = '<div class="loading">Chưa có thể loại nào</div>';
+                return;
+            }
+            
+            container.innerHTML = categories.map(category => `
+                <div class="card">
+                    <h3>${category.name}</h3>
+                    <p>${category.description || 'Không có mô tả'}</p>
+                    <div class="card-actions">
+                        <button class="btn" onclick="editCategory('${category.id}')">Sửa</button>
+                        <button class="btn btn-danger" onclick="deleteCategory('${category.id}')">Xóa</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function updateCategorySelects(categories) {
+            const selects = ['categoryFilter', 'memeCategory'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                const currentValue = select.value;
+                select.innerHTML = selectId === 'categoryFilter' ? 
+                    '<option value="">Tất cả thể loại</option>' : 
+                    '<option value="">Chọn thể loại</option>';
+                
+                categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category.id;
+                    option.textContent = category.name;
+                    select.appendChild(option);
+                });
+                
+                if (currentValue) {
+                    select.value = currentValue;
+                }
+            });
+        }
+        
+        // Load memes
+        async function loadMemes() {
+            const data = await apiCall('/api/meme/');
+            if (data.success) {
+                displayMemes(data.data);
+            }
+        }
+        
+        function displayMemes(memes) {
+            const container = document.getElementById('memesList');
+            if (memes.length === 0) {
+                container.innerHTML = '<div class="loading">Chưa có meme nào</div>';
+                return;
+            }
+            
+            container.innerHTML = memes.map(meme => `
+                <div class="card">
+                    ${meme.image_filename ? 
+                        `<img src="/api/meme/${meme.id}/image" alt="${meme.name}">` : 
+                        '<div style="height: 220px; border:1px solid var(--border); background: rgba(255,255,255,0.02); display: flex; align-items: center; justify-content: center; color: var(--muted); border-radius: 12px;">Không có hình ảnh</div>'
+                    }
+                    <h3>${meme.name}</h3>
+                    <p>Thể loại: ${meme.category_name}</p>
+                    <div class="card-actions">
+                        <button class="btn" onclick="editMeme('${meme.id}')">✏️ Sửa</button>
+                        <button class="btn btn-danger" onclick="deleteMeme('${meme.id}')">🗑 Xóa</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Load stats
+        async function loadStats() {
+            const data = await apiCall('/api/meme/stats');
+            if (data.success) {
+                displayStats(data.data);
+            }
+        }
+        
+        function displayStats(stats) {
+            const container = document.getElementById('statsContent');
+            container.innerHTML = `
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3>${stats.total_memes}</h3>
+                        <p>Tổng số meme</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${stats.total_categories}</h3>
+                        <p>Tổng số thể loại</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${stats.memes_with_images}</h3>
+                        <p>Meme có hình ảnh</p>
+                    </div>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <h3>Phân bố theo thể loại</h3>
+                    ${Object.entries(stats.memes_by_category).map(([category, count]) => `
+                        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span>${category}</span>
+                            <span style="color: #667eea; font-weight: bold;">${count}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // Meme form functions
+        function showMemeForm() {
+            document.getElementById('memeForm').style.display = 'block';
+            currentMemeId = null;
+            document.getElementById('memeFormData').reset();
+        }
+        
+        function hideMemeForm() {
+            document.getElementById('memeForm').style.display = 'none';
+            currentMemeId = null;
+        }
+        
+        function editMeme(id) {
+            currentMemeId = id;
+            // Load meme data and populate form
+            loadMemeForEdit(id);
+            document.getElementById('memeForm').style.display = 'block';
+        }
+        
+        async function loadMemeForEdit(id) {
+            const data = await apiCall(`/api/meme/${id}`);
+            if (data.success) {
+                document.getElementById('memeName').value = data.data.name;
+                document.getElementById('memeCategory').value = data.data.category_id;
+            }
+        }
+        
+        // Category form functions
+        function showCategoryForm() {
+            document.getElementById('categoryForm').style.display = 'block';
+            currentCategoryId = null;
+            document.getElementById('categoryFormData').reset();
+        }
+        
+        function hideCategoryForm() {
+            document.getElementById('categoryForm').style.display = 'none';
+            currentCategoryId = null;
+        }
+        
+        function editCategory(id) {
+            currentCategoryId = id;
+            // Load category data and populate form
+            loadCategoryForEdit(id);
+            document.getElementById('categoryForm').style.display = 'block';
+        }
+        
+        async function loadCategoryForEdit(id) {
+            const data = await apiCall(`/api/meme/categories/${id}`);
+            if (data.success) {
+                document.getElementById('categoryName').value = data.data.name;
+                document.getElementById('categoryDescription').value = data.data.description || '';
+            }
+        }
+        
+        // Form submissions
+        document.getElementById('memeFormData').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('name', document.getElementById('memeName').value);
+            formData.append('category_id', document.getElementById('memeCategory').value);
+            
+            const imageFile = document.getElementById('memeImage').files[0];
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+            
+            const url = currentMemeId ? `/api/meme/${currentMemeId}` : '/api/meme/';
+            const method = currentMemeId ? 'PUT' : 'POST';
+            
+            const data = await apiCall(url, {
+                method: method,
+                body: formData,
+                headers: {}
+            });
+            
+            if (data.success) {
+                showAlert(data.message);
+                hideMemeForm();
+                loadMemes();
+            } else {
+                showAlert(data.error, 'error');
+            }
+        });
+        
+        document.getElementById('categoryFormData').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const categoryData = {
+                name: document.getElementById('categoryName').value,
+                description: document.getElementById('categoryDescription').value
+            };
+            
+            const url = currentCategoryId ? `/api/meme/categories/${currentCategoryId}` : '/api/meme/categories';
+            const method = currentCategoryId ? 'PUT' : 'POST';
+            
+            const data = await apiCall(url, {
+                method: method,
+                body: JSON.stringify(categoryData)
+            });
+            
+            if (data.success) {
+                showAlert(data.message);
+                hideCategoryForm();
+                loadCategories();
+                loadMemes(); // Refresh memes to update category names
+            } else {
+                showAlert(data.error, 'error');
+            }
+        });
+        
+        // Delete functions
+        async function deleteMeme(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa meme này?')) {
+                const data = await apiCall(`/api/meme/${id}`, { method: 'DELETE' });
+                if (data.success) {
+                    showAlert(data.message);
+                    loadMemes();
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            }
+        }
+        
+        async function deleteCategory(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa thể loại này?')) {
+                const data = await apiCall(`/api/meme/categories/${id}`, { method: 'DELETE' });
+                if (data.success) {
+                    showAlert(data.message);
+                    loadCategories();
+                    loadMemes(); // Refresh memes to update category names
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            }
+        }
+        
+        // Search and filter functions
+        function searchMemes() {
+            const searchTerm = document.getElementById('memeSearch').value;
+            loadMemesWithFilter(searchTerm);
+        }
+        
+        function filterMemes() {
+            const categoryId = document.getElementById('categoryFilter').value;
+            loadMemesWithFilter(null, categoryId);
+        }
+        
+        async function loadMemesWithFilter(search = null, categoryId = null) {
+            let url = '/api/meme/';
+            const params = new URLSearchParams();
+            
+            if (search) params.append('search', search);
+            if (categoryId) params.append('category_id', categoryId);
+            
+            if (params.toString()) {
+                url += '?' + params.toString();
+            }
+            
+            const data = await apiCall(url);
+            if (data.success) {
+                displayMemes(data.data);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# server = r"DESKTOP-FG4DBA2\SQLEXPRESS"
+server = r"WIN-JFQVMG6G02F\SQLEXPRESS"
+database = "linevision"
+username = "tondz"
+password = "12345"
+var_videos = "var_videos"
+history_videos = "history_videos"
+LOG_FILE = "delete_videos.log"
+SEGMENT_DURATION = 300 # giây
